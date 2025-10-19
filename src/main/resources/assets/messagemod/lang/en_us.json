@@ -1,0 +1,15 @@
+{
+  "key.messagemod.open_screen": "Open Message Screen",
+  "category.messagemod.general": "Message Mod",
+  "screen.messagemod.message_title": "Send Message",
+  "text.messagemod.message": "Message",
+  "text.messagemod.enter_message": "Enter your message (max 256 characters):",
+  "button.messagemod.send": "Send Message",
+  "button.messagemod.cancel": "Cancel",
+  "message.messagemod.sent": "Message sent successfully!",
+  "message.messagemod.saved": "Message saved to database",
+  "message.messagemod.error": "Error processing message",
+  "message.messagemod.rate_limited": "Please wait before sending another message",
+  "message.messagemod.empty": "Message cannot be empty",
+  "message.messagemod.invalid_format": "Invalid message format"
+}

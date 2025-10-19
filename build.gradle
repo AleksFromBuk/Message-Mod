@@ -2,22 +2,19 @@ plugins {
     id 'fabric-loom' version '1.11-SNAPSHOT'
     id 'java'
     id 'com.google.protobuf' version '0.9.4'
+    id 'org.liquibase.gradle' version '2.2.0'
 }
 
-version = '1.0.0'
 group = 'com.example.messagemod'
+version = '1.0.0'
 
 base {
     archivesName = 'message-mod'
 }
 
-//loom {
-//    officialMojangMappings()
-//}
-
 repositories {
     mavenCentral()
-    maven { url "https://maven.fabricmc.net/" }
+    maven { url = "https://maven.fabricmc.net/" }
 }
 
 dependencies {
@@ -27,46 +24,69 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:0.16.14"
     modImplementation "net.fabricmc.fabric-api:fabric-api:0.130.0+1.21.8"
 
-    implementation 'com.google.protobuf:protobuf-java:3.25.1'
-    implementation 'org.hibernate.orm:hibernate-core:6.6.0.Final'
-    implementation 'org.hibernate.orm:hibernate-hikaricp:6.6.0.Final'
-    implementation 'org.postgresql:postgresql:42.7.4'
-    implementation 'com.zaxxer:HikariCP:5.1.0'
+    implementation "com.google.protobuf:protobuf-java:3.25.1"
 
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.3'
-    testImplementation 'org.assertj:assertj-core:3.25.3'
-    testImplementation 'org.testcontainers:junit-jupiter:1.20.1'
-    testImplementation 'org.testcontainers:postgresql:1.20.1'
+    implementation "org.hibernate.orm:hibernate-core:6.6.0.Final"
+    implementation "org.hibernate.orm:hibernate-hikaricp:6.6.0.Final"
+    implementation "org.postgresql:postgresql:42.7.4"
+    implementation "com.zaxxer:HikariCP:5.1.0"
+
+    implementation "org.liquibase:liquibase-core:4.29.2"
+    liquibaseRuntime "org.liquibase:liquibase-core:4.29.2"
+    liquibaseRuntime "org.postgresql:postgresql:42.7.4"
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.3"
+    testImplementation "org.assertj:assertj-core:3.25.3"
+    testImplementation "org.testcontainers:junit-jupiter:1.20.1"
+    testImplementation "org.testcontainers:postgresql:1.20.1"
+    testImplementation "org.mockito:mockito-core:5.11.0"
+    testImplementation "org.mockito:mockito-junit-jupiter:5.11.0"
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+}
+
+loom {
+    runs {
+        client {
+            client()
+            setConfigName("Fabric Client")
+            ideConfigGenerated(true)
+        }
+        server {
+            server()
+            setConfigName("Fabric Server")
+            ideConfigGenerated(true)
+        }
+    }
 }
 
 protobuf {
     protoc {
         artifact = "com.google.protobuf:protoc:3.25.1"
     }
-
     generateProtoTasks {
         all().each { task ->
             task.builtins {
-                java {
-                    option "lite"
-                }
+                java { }
             }
         }
     }
+    generatedFilesBaseDir = "$projectDir/build/generated/sources"
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-    withSourcesJar()
-}
-
-tasks.withType(JavaCompile).configureEach {
-    it.options.encoding = "UTF-8"
-    it.options.release = 21
-}
+tasks.test { useJUnitPlatform() }
 
 test {
     useJUnitPlatform()
+    testLogging {
+        events "passed", "skipped", "failed"
+        showStandardStreams = true
+    }
 }
